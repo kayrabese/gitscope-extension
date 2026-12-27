@@ -92,6 +92,18 @@ test("renderSafeMarkdown escapes XSS and renders headings, lists, and code block
   assert.ok(html.includes('<pre class="md-pre"><code>const x = 1;</code></pre>'));
 });
 
+test("formatPatchLines classifies hunk, add, del, ctx lines and truncates cleanly", () => {
+  const patch = "@@ -1,2 +1,2 @@\n-old line\n+new line\n context";
+  const lines = utils.formatPatchLines(patch, 3);
+  assert.equal(lines.length, 4); // 3 satir + truncation bilgisi
+  assert.equal(lines[0].kind, "hunk");
+  assert.equal(lines[1].kind, "del");
+  assert.equal(lines[2].kind, "add");
+  assert.equal(lines[3].kind, "hunk");
+  assert.ok(lines[3].text.includes("1 satır daha"));
+  assert.deepEqual(utils.formatPatchLines(""), []);
+});
+
 test("manifest.json and all referenced extension files exist and are valid", () => {
   const manifest = JSON.parse(fs.readFileSync(path.join(ROOT, "manifest.json"), "utf8"));
   assert.equal(manifest.manifest_version, 3);
