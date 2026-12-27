@@ -1,0 +1,23 @@
+name: GitScope CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: JS syntax check
+        run: |
+          node --check background.js
+          node --check lib/github-utils.js
+          node --check lib/api.js
+          node --check sidepanel.js
+      - name: Run unit tests
+        run: node --test tests/github-utils.test.js

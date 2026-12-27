@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GitScope — GitHub Repo & PR Assistant</title>
+  <link rel="stylesheet" href="sidepanel.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand-row">
+      <div class="brand">
+        <img src="icons/icon48.png" alt="GitScope" class="brand-icon" />
+        <div>
+          <h1>GitScope</h1>
+          <span id="context-badge" class="badge badge-muted">GitHub sayfası bekleniyor</span>
+        </div>
+      </div>
+      <button id="refresh-btn" class="icon-btn" title="Yenile">↻</button>
+    </div>
+
+    <form id="manual-repo-form" class="manual-form">
+      <input
+        id="manual-repo-input"
+        type="text"
+        placeholder="owner/repo veya GitHub URL gir..."
+        autocomplete="off"
+      />
+      <button type="submit" class="btn-secondary">Aç</button>
+    </form>
+
+    <nav class="tabs" role="tablist">
+      <button class="tab active" data-tab="overview">Özet</button>
+      <button class="tab" data-tab="files">Dosyalar <span id="file-count-pill" class="pill">0</span></button>
+      <button class="tab" data-tab="ai">AI İnceleme</button>
+      <button class="tab" data-tab="settings">Ayarlar</button>
+    </nav>
+  </header>
+
+  <main class="content">
+    <div id="status-banner" class="banner hidden"></div>
+
+    <!-- TAB 1: ÖZET -->
+    <section id="tab-overview" class="tab-panel active">
+      <div id="empty-state" class="card empty-state">
+        <p class="empty-title">Bir GitHub reposu veya Pull Request aç</p>
+        <p class="muted">Aktif sekme otomatik algılanır ya da yukarıdan <code>owner/repo</code> yazabilirsin.</p>
+      </div>
+
+      <div id="overview-content" class="hidden">
+        <!-- PR KARTI (sadece PR sayfalarinda gorunur) -->
+        <div id="pr-card" class="card pr-card hidden">
+          <div class="card-header">
+            <span id="pr-number-label" class="badge badge-pr">PR</span>
+            <span id="pr-risk-badge" class="badge">Risk</span>
+          </div>
+          <h2 id="pr-title" class="card-title"></h2>
+          <p id="pr-meta" class="muted small"></p>
+          <div id="pr-risk-signals" class="signal-list"></div>
+          <div id="pr-files-preview" class="pr-files-list"></div>
+        </div>
+
+        <!-- REPO KARTI -->
+        <div class="card">
+          <div class="card-header">
+            <h2 id="repo-fullname" class="card-title"></h2>
+            <span id="repo-visibility" class="badge badge-muted"></span>
+          </div>
+          <p id="repo-description" class="muted"></p>
+
+          <div class="stats-grid">
+            <div class="stat-box"><span class="stat-label">Stars</span><strong id="stat-stars">-</strong></div>
+            <div class="stat-box"><span class="stat-label">Forks</span><strong id="stat-forks">-</strong></div>
+            <div class="stat-box"><span class="stat-label">Issues</span><strong id="stat-issues">-</strong></div>
+            <div class="stat-box"><span class="stat-label">Dosya</span><strong id="stat-files">-</strong></div>
+          </div>
+
+          <div id="tech-stack-section" class="sub-section hidden">
+            <h3>Algılanan Teknoloji Yığını</h3>
+            <div id="tech-stack-tags" class="tag-list"></div>
+          </div>
+
+          <div id="lang-section" class="sub-section hidden">
+            <h3>Diller</h3>
+            <div id="lang-bar" class="lang-bar"></div>
+            <div id="lang-legend" class="lang-legend"></div>
+          </div>
+        </div>
+
+        <!-- SON COMMITLER -->
+        <div class="card">
+          <h3>Son Commitler</h3>
+          <ul id="commits-list" class="commits-list"></ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: DOSYALAR -->
+    <section id="tab-files" class="tab-panel">
+      <div class="card">
+        <div class="file-controls">
+          <input id="file-search-input" type="text" placeholder="Dosya veya klasör ara (örn: auth, .py, workflow)..." />
+          <button id="copy-tree-btn" class="btn-secondary" title="Filtrelenen dosya ağacını kopyala">Kopyala</button>
+        </div>
+        <div class="chip-row" id="file-filter-chips">
+          <button class="chip active" data-filter="all">Tümü</button>
+          <button class="chip" data-filter="code">Kod</button>
+          <button class="chip" data-filter="tests">Test</button>
+          <button class="chip" data-filter="config">Config</button>
+          <button class="chip" data-filter="docs">Docs</button>
+        </div>
+        <p id="file-filter-summary" class="muted small"></p>
+        <ul id="file-tree-list" class="file-tree-list"></ul>
+      </div>
+    </section>
+
+    <!-- TAB 3: AI İNCELEME -->
+    <section id="tab-ai" class="tab-panel">
+      <div class="card">
+        <h3>Tek Tıkla Gemini Analizi</h3>
+        <p class="muted small">API anahtarın yalnızca tarayıcında saklanır ve doğrudan Gemini API'ye gider.</p>
+        <div class="ai-actions">
+          <button id="ai-arch-btn" class="btn-primary">Mimari Özet</button>
+          <button id="ai-pr-btn" class="btn-secondary" disabled>PR İncele</button>
+          <button id="ai-file-btn" class="btn-secondary" disabled>Dosyayı Açıkla</button>
+        </div>
+
+        <form id="ai-question-form" class="ai-question-form">
+          <input id="ai-question-input" type="text" placeholder="Bu repo veya PR hakkında bir soru sor..." />
+          <button type="submit" class="btn-secondary">Sor</button>
+        </form>
+      </div>
+
+      <div id="ai-output-card" class="card hidden">
+        <div class="card-header">
+          <h3 id="ai-output-title">Analiz Sonucu</h3>
+          <button id="copy-ai-btn" class="btn-secondary small-btn">Markdown Kopyala</button>
+        </div>
+        <div id="ai-output-body" class="md-body"></div>
+      </div>
+    </section>
+
+    <!-- TAB 4: AYARLAR -->
+    <section id="tab-settings" class="tab-panel">
+      <div class="card">
+        <h3>API Ayarları</h3>
+        <form id="settings-form" class="settings-form">
+          <label>
+            <span>Gemini API Anahtarı (AI İnceleme için opsiyonel)</span>
+            <input id="setting-gemini-key" type="password" placeholder="AIza..." autocomplete="off" />
+          </label>
+          <label>
+            <span>Gemini Modeli</span>
+            <input id="setting-gemini-model" type="text" value="gemini-2.5-flash" />
+          </label>
+          <label>
+            <span>GitHub Personal Access Token (opsiyonel — 5000/sa & private repolar)</span>
+            <input id="setting-github-token" type="password" placeholder="ghp_... veya github_pat_..." autocomplete="off" />
+          </label>
+          <div class="settings-actions">
+            <button type="submit" class="btn-primary">Kaydet</button>
+            <button type="button" id="clear-settings-btn" class="btn-danger">Temizle</button>
+          </div>
+          <p id="settings-feedback" class="muted small"></p>
+        </form>
+      </div>
+
+      <div class="card">
+        <h3>GitHub API Durumu</h3>
+        <p id="rate-limit-info" class="muted small">Henüz istek yapılmadı.</p>
+      </div>
+    </section>
+  </main>
+
+  <script src="lib/github-utils.js"></script>
+  <script src="lib/api.js"></script>
+  <script src="sidepanel.js"></script>
+</body>
+</html>

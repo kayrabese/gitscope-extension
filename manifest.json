@@ -1,0 +1,35 @@
+{
+  "manifest_version": 3,
+  "name": "GitScope — GitHub Repo & PR Assistant",
+  "version": "1.0.0",
+  "description": "GitHub repo ve Pull Request sayfalarında mimari özet, hızlı dosya ağacı filtresi ve opsiyonel Gemini AI kod incelemesi.",
+  "permissions": [
+    "sidePanel",
+    "storage",
+    "tabs"
+  ],
+  "host_permissions": [
+    "https://github.com/*",
+    "https://api.github.com/*",
+    "https://generativelanguage.googleapis.com/*"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "action": {
+    "default_title": "GitScope Yan Paneli Aç",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
+  "side_panel": {
+    "default_path": "sidepanel.html"
+  },
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  }
+}
