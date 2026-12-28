@@ -92,6 +92,26 @@ test("renderSafeMarkdown escapes XSS and renders headings, lists, and code block
   assert.ok(html.includes('<pre class="md-pre"><code>const x = 1;</code></pre>'));
 });
 
+test("createTtlCache returns cached values before TTL and evicts after expiry", () => {
+  let fakeNow = 1000;
+  const cache = utils.createTtlCache(5000, () => fakeNow);
+
+  cache.set("repo:a/b", { stars: 42 });
+  assert.deepEqual(cache.get("repo:a/b"), { stars: 42 });
+  assert.equal(cache.size(), 1);
+
+  fakeNow += 4999;
+  assert.deepEqual(cache.get("repo:a/b"), { stars: 42 });
+
+  fakeNow += 2;
+  assert.equal(cache.get("repo:a/b"), undefined);
+  assert.equal(cache.size(), 0);
+
+  cache.set("k", "v");
+  cache.clear();
+  assert.equal(cache.size(), 0);
+});
+
 test("resolveNextTheme toggles between dark and light and light theme CSS exists", () => {
   assert.equal(utils.resolveNextTheme("dark"), "light");
   assert.equal(utils.resolveNextTheme("light"), "dark");

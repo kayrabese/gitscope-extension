@@ -299,7 +299,8 @@ async function loadContext(rawUrl, forceRefresh = false) {
       const data = await GitScopeAPI.fetchRepoOverview(
         parsed.owner,
         parsed.repo,
-        state.settings.githubToken
+        state.settings.githubToken,
+        forceRefresh
       );
       state.repoData = data.repoData;
       state.languages = data.languages;
@@ -313,7 +314,8 @@ async function loadContext(rawUrl, forceRefresh = false) {
         parsed.owner,
         parsed.repo,
         parsed.prNumber,
-        state.settings.githubToken
+        state.settings.githubToken,
+        forceRefresh
       );
       state.prData = prResp.pr;
       state.prFiles = prResp.files;
