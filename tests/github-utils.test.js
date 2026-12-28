@@ -104,6 +104,35 @@ test("formatPatchLines classifies hunk, add, del, ctx lines and truncates cleanl
   assert.deepEqual(utils.formatPatchLines(""), []);
 });
 
+test("createTtlCache returns cached values before TTL and evicts after expiry", () => {
+  let fakeNow = 1000;
+  const cache = utils.createTtlCache(5000, () => fakeNow);
+
+  cache.set("repo:a/b", { stars: 42 });
+  assert.deepEqual(cache.get("repo:a/b"), { stars: 42 });
+  assert.equal(cache.size(), 1);
+
+  fakeNow += 4999;
+  assert.deepEqual(cache.get("repo:a/b"), { stars: 42 });
+
+  fakeNow += 2;
+  assert.equal(cache.get("repo:a/b"), undefined);
+  assert.equal(cache.size(), 0);
+
+  cache.set("k", "v");
+  cache.clear();
+  assert.equal(cache.size(), 0);
+});
+
+test("resolveNextTheme toggles between dark and light and light theme CSS exists", () => {
+  assert.equal(utils.resolveNextTheme("dark"), "light");
+  assert.equal(utils.resolveNextTheme("light"), "dark");
+  assert.equal(utils.resolveNextTheme(undefined), "light");
+
+  const css = fs.readFileSync(path.join(ROOT, "sidepanel.css"), "utf8");
+  assert.ok(css.includes(':root[data-theme="light"]'));
+});
+
 test("manifest.json and all referenced extension files exist and are valid", () => {
   const manifest = JSON.parse(fs.readFileSync(path.join(ROOT, "manifest.json"), "utf8"));
   assert.equal(manifest.manifest_version, 3);
