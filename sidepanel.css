@@ -457,12 +457,63 @@ h3 {
   padding-top: 6px;
 }
 
+.pr-file-item {
+  border-bottom: 1px solid rgba(48, 54, 61, 0.5);
+  padding: 2px 0;
+}
+
+.pr-file-item:last-child {
+  border-bottom: none;
+}
+
 .pr-file-row {
   display: flex;
   justify-content: space-between;
   gap: 8px;
   font-size: 11px;
-  padding: 3px 0;
+  padding: 4px;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.pr-file-row:hover {
+  background: var(--surface-2);
+}
+
+.pr-diff-box {
+  margin: 4px 0 6px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  padding: 6px;
+  max-height: 180px;
+  overflow: auto;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 10.5px;
+  line-height: 1.4;
+}
+
+.diff-line {
+  white-space: pre;
+  padding: 0 4px;
+}
+
+.diff-line-add {
+  background: rgba(63, 185, 80, 0.14);
+  color: #7ee787;
+}
+
+.diff-line-del {
+  background: rgba(248, 81, 73, 0.14);
+  color: #ffa198;
+}
+
+.diff-line-hunk {
+  color: #79c0ff;
+}
+
+.diff-line-ctx {
+  color: var(--muted);
 }
 
 .pr-file-name {

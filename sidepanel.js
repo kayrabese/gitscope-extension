@@ -214,13 +214,35 @@ function renderPrCard() {
   const filesEl = $("pr-files-preview");
   filesEl.innerHTML = "";
   for (const f of state.prFiles.slice(0, 20)) {
+    const wrapper = document.createElement("div");
+    wrapper.className = "pr-file-item";
+
     const row = document.createElement("div");
     row.className = "pr-file-row";
+    row.title = "Diff önizlemesini aç/kapat";
     row.innerHTML = `
-      <span class="pr-file-name" title="${GitScopeUtils.escapeHtml(f.filename)}">${GitScopeUtils.escapeHtml(f.filename)}</span>
+      <span class="pr-file-name">${GitScopeUtils.escapeHtml(f.filename)}</span>
       <span><span class="diff-add">+${f.additions}</span><span class="diff-del">-${f.deletions}</span></span>
     `;
-    filesEl.appendChild(row);
+
+    const diffBox = document.createElement("div");
+    diffBox.className = "pr-diff-box hidden";
+    const lines = GitScopeUtils.formatPatchLines(f.patch, 40);
+    if (lines.length === 0) {
+      diffBox.innerHTML = '<div class="diff-line diff-line-ctx">Bu dosya için metin diff bulunmuyor (ikili veya çok büyük dosya).</div>';
+    } else {
+      diffBox.innerHTML = lines
+        .map((ln) => `<div class="diff-line diff-line-${ln.kind}">${GitScopeUtils.escapeHtml(ln.text)}</div>`)
+        .join("");
+    }
+
+    row.addEventListener("click", () => {
+      diffBox.classList.toggle("hidden");
+    });
+
+    wrapper.appendChild(row);
+    wrapper.appendChild(diffBox);
+    filesEl.appendChild(wrapper);
   }
 }
 
