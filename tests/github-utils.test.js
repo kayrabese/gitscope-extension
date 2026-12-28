@@ -112,6 +112,15 @@ test("createTtlCache returns cached values before TTL and evicts after expiry", 
   assert.equal(cache.size(), 0);
 });
 
+test("resolveNextTheme toggles between dark and light and light theme CSS exists", () => {
+  assert.equal(utils.resolveNextTheme("dark"), "light");
+  assert.equal(utils.resolveNextTheme("light"), "dark");
+  assert.equal(utils.resolveNextTheme(undefined), "light");
+
+  const css = fs.readFileSync(path.join(ROOT, "sidepanel.css"), "utf8");
+  assert.ok(css.includes(':root[data-theme="light"]'));
+});
+
 test("manifest.json and all referenced extension files exist and are valid", () => {
   const manifest = JSON.parse(fs.readFileSync(path.join(ROOT, "manifest.json"), "utf8"));
   assert.equal(manifest.manifest_version, 3);

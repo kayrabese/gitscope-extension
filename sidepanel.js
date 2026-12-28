@@ -29,6 +29,7 @@ const state = {
     geminiApiKey: "",
     geminiModel: "gemini-2.5-flash",
     githubToken: "",
+    theme: "dark",
   },
 };
 
@@ -45,16 +46,28 @@ function showBanner(message, type = "info") {
   el.textContent = message;
 }
 
+function applyTheme(theme) {
+  const normalized = theme === "light" ? "light" : "dark";
+  document.documentElement.setAttribute("data-theme", normalized);
+  const btn = $("theme-toggle-btn");
+  if (btn) {
+    btn.textContent = normalized === "light" ? "☾" : "☀";
+    btn.title = normalized === "light" ? "Koyu temaya geç" : "Açık temaya geç";
+  }
+}
+
 async function loadSettings() {
-  const stored = await chrome.storage.local.get(["geminiApiKey", "geminiModel", "githubToken"]);
+  const stored = await chrome.storage.local.get(["geminiApiKey", "geminiModel", "githubToken", "theme"]);
   state.settings = {
     geminiApiKey: stored.geminiApiKey || "",
     geminiModel: stored.geminiModel || "gemini-2.5-flash",
     githubToken: stored.githubToken || "",
+    theme: stored.theme === "light" ? "light" : "dark",
   };
   $("setting-gemini-key").value = state.settings.geminiApiKey;
   $("setting-gemini-model").value = state.settings.geminiModel;
   $("setting-github-token").value = state.settings.githubToken;
+  applyTheme(state.settings.theme);
 }
 
 function updateRateLimitDisplay() {
@@ -440,6 +453,13 @@ function bindEvents() {
     if (val) loadContext(val, true);
   });
 
+  $("theme-toggle-btn").addEventListener("click", async () => {
+    const nextTheme = GitScopeUtils.resolveNextTheme(state.settings.theme);
+    state.settings.theme = nextTheme;
+    applyTheme(nextTheme);
+    await chrome.storage.local.set({ theme: nextTheme });
+  });
+
   $("refresh-btn").addEventListener("click", () => {
     if (state.context) {
       const url =
@@ -490,6 +510,7 @@ function bindEvents() {
   $("settings-form").addEventListener("submit", async (e) => {
     e.preventDefault();
     state.settings = {
+      ...state.settings,
       geminiApiKey: $("setting-gemini-key").value.trim(),
       geminiModel: $("setting-gemini-model").value.trim() || "gemini-2.5-flash",
       githubToken: $("setting-github-token").value.trim(),

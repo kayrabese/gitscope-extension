@@ -13,6 +13,39 @@
   --purple: #a371f7;
 }
 
+:root[data-theme="light"] {
+  --bg: #f6f8fa;
+  --surface: #ffffff;
+  --surface-2: #eaeef2;
+  --border: #d0d7de;
+  --text: #1f2328;
+  --muted: #656d76;
+  --accent: #0969da;
+  --accent-hover: #0550ae;
+  --green: #1a7f37;
+  --yellow: #9a6700;
+  --red: #cf222e;
+  --purple: #8250df;
+}
+
+:root[data-theme="light"] .md-h2,
+:root[data-theme="light"] .md-h3,
+:root[data-theme="light"] .md-h4 {
+  color: #1f2328;
+}
+
+:root[data-theme="light"] .tag {
+  color: #0969da;
+}
+
+:root[data-theme="light"] .banner.error {
+  color: #cf222e;
+}
+
+:root[data-theme="light"] .banner.info {
+  color: #0969da;
+}
+
 * {
   box-sizing: border-box;
 }
@@ -47,6 +80,12 @@ body {
   display: flex;
   align-items: center;
   gap: 8px;
+}
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
 }
 
 .brand-icon {
