@@ -503,6 +503,15 @@ function bindEvents() {
     renderFileTree();
   });
 
+  $("copy-repo-summary-btn").addEventListener("click", async () => {
+    if (!state.repoData) return;
+    const stack = GitScopeUtils.detectTechStack(state.tree.map((i) => i.path));
+    const md = GitScopeUtils.buildRepoSummaryMarkdown(state.repoData, state.languages, stack);
+    await navigator.clipboard.writeText(md);
+    showBanner("Repo özeti Markdown olarak panoya kopyalandı.", "info");
+    setTimeout(() => showBanner(""), 2000);
+  });
+
   $("copy-tree-btn").addEventListener("click", async () => {
     const filtered = GitScopeUtils.filterFileTree(state.tree, $("file-search-input").value, state.activeFilter);
     const text = filtered.map((f) => f.path).join("\n");

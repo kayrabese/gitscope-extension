@@ -133,6 +133,17 @@ test("resolveNextTheme toggles between dark and light and light theme CSS exists
   assert.ok(css.includes(':root[data-theme="light"]'));
 });
 
+test("buildRepoSummaryMarkdown formats stars, languages, and tech stack cleanly", () => {
+  const md = utils.buildRepoSummaryMarkdown(
+    { full_name: "kayrabese/gitscope-extension", description: "Assistant", stargazers_count: 12, forks_count: 3, open_issues_count: 1 },
+    { JavaScript: 750, CSS: 250 },
+    [{ label: "Chrome Extension", category: "framework" }]
+  );
+  assert.ok(md.includes("## kayrabese/gitscope-extension"));
+  assert.ok(md.includes("JavaScript (75.0%)"));
+  assert.ok(md.includes("`Chrome Extension`"));
+});
+
 test("manifest.json and all referenced extension files exist and are valid", () => {
   const manifest = JSON.parse(fs.readFileSync(path.join(ROOT, "manifest.json"), "utf8"));
   assert.equal(manifest.manifest_version, 3);
